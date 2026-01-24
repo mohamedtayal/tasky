@@ -34,8 +34,9 @@ import {
   VolumeX
 } from "lucide-react";
 
-// Initialize Gemini API
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// Initialize Gemini API (only if API key is available)
+const apiKey = process.env.API_KEY || "";
+const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
 // --- Types ---
 
@@ -351,6 +352,10 @@ const App = () => {
 
   const handleAiBreakdown = async (task: Task) => {
     if (loadingAi) return;
+    if (!ai) {
+      setError("ميزة الذكاء الاصطناعي غير متاحة حالياً");
+      return;
+    }
     setLoadingAi(task.id);
     setError(null);
 
@@ -403,6 +408,12 @@ const App = () => {
 
   const handleSmartAdd = async () => {
     if (!inputValue.trim()) return;
+    if (!ai) {
+      // If no AI, just add as regular task
+      addTask(inputValue.trim());
+      setInputValue("");
+      return;
+    }
     setIsSuggesting(true);
     setError(null);
 
